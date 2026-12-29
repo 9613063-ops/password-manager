@@ -3,13 +3,16 @@ const $ = id => document.getElementById(id);
 const KINDS = ['lower', 'upper', 'digit', 'sym', 'noAmb'], PREFS = 'pwgen.prefs', CLIP_MS = 30e3;
 
 /* ---------- 生成 ---------- */
+// iPhone の英語キーボードで「123」を押した最初の画面にあり、
+// パソコンの英字配列（US）と日本語配列（JIS）で同じキーから打てる記号だけ
+const SYMBOLS = '!?$-/;,.';
 function randInt(n) { // 偏りをなくすため、端数の範囲は捨てて引き直す
   const lim = Math.floor(2 ** 32 / n) * n, a = new Uint32Array(1);
   do crypto.getRandomValues(a); while (a[0] >= lim);
   return a[0] % n;
 }
 function generate(len, o) {
-  let sets = [o.lower && 'abcdefghijklmnopqrstuvwxyz', o.upper && 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', o.digit && '0123456789', o.sym && '!@#$%^&*-_=+?'].filter(Boolean);
+  let sets = [o.lower && 'abcdefghijklmnopqrstuvwxyz', o.upper && 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', o.digit && '0123456789', o.sym && SYMBOLS].filter(Boolean);
   if (o.noAmb) sets = sets.map(s => s.replace(/[0O1lI]/g, ''));
   if (!sets.length) return '';
   const all = sets.join('');
