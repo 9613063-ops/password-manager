@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- 通信先は GitHub の API だけに限る。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<!-- 外部との通信はすべて禁止する。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>パスワード管理</title>
+<title>パスワード生成</title>
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,81 +15,20 @@
 </head>
 <body>
 <main>
-<section id="unsupported" class="card gate" hidden>
-  <h2>この画面では使えません</h2>
-  <p>プライベートブラウズを使っている場合は、通常の画面で開き直してください。</p>
-</section>
-
-<form id="gate" class="card gate" hidden>
-  <h1 id="gateTitle"></h1>
-  <p id="gateLead" class="sub"></p>
-  <label>マスターパスワード<input id="mp" type="password" autocomplete="off" required></label>
-  <label id="mp2Wrap">もう一度入力<input id="mp2" type="password" autocomplete="off"></label>
-  <button id="gateGo" class="main"></button>
-  <button id="gateCancel" type="button" hidden>やめる</button>
-  <p id="gateErr" class="err" role="alert"></p>
-  <button id="gateImport" type="button">バックアップから復元</button>
-  <p id="gateHint" class="sub">ほかの端末で使っている場合は、同じマスターパスワードではじめてから、「設定」で同期してください。</p>
-</form>
-
-<section id="app" hidden>
-  <header><h1>パスワード管理</h1>
-    <button id="openGen">生成</button><button id="openSet">設定</button><button id="lock">ロック</button></header>
-  <div id="backupNote" class="note row"><span>まだバックアップしていない変更があります。ブラウザのデータが消えると、保存した内容も消えます。</span><button id="noteBackup">バックアップを保存</button></div>
-  <div class="row"><input id="q" class="grow" type="search" placeholder="サービス名やIDで検索" aria-label="検索"><button id="add" class="main">追加</button></div>
-  <p id="syncLine" class="sub"><span id="syncText" role="status"></span> <button id="syncNow" type="button">今すぐ同期</button></p>
-  <ul id="list"></ul><p id="empty" class="empty"></p>
-</section>
+  <h1>パスワード生成</h1>
+  <output id="out"></output>
+  <div class="row"><button id="copy" class="main">コピー</button><button id="again">作り直す</button></div>
+  <label for="len">長さ <b id="lenV"></b> 文字</label>
+  <input id="len" type="range" min="8" max="64" value="20">
+  <label class="check"><input type="checkbox" id="lower" checked>小文字 a-z</label>
+  <label class="check"><input type="checkbox" id="upper" checked>大文字 A-Z</label>
+  <label class="check"><input type="checkbox" id="digit" checked>数字 0-9</label>
+  <label class="check"><input type="checkbox" id="sym" checked>記号 !@#$%^&amp;*-_=+?</label>
+  <label class="check"><input type="checkbox" id="noAmb" checked>見分けにくい文字を使わない（0 O 1 l I）</label>
+  <p class="sub">作ったパスワードはどこにも保存されません。閉じる前に、使う場所へ登録してください。</p>
+  <div id="old" hidden><p>前の版で保存したデータが、暗号化されたままこの端末に残っています。</p><button id="oldDel">この端末から消す</button></div>
 </main>
-
-<dialog id="editDlg"><form id="editForm">
-  <h2 id="editTitle"></h2>
-  <label>サービス名<input id="fTitle" required autocomplete="off"></label>
-  <label>ID・メールアドレス<input id="fUser" autocomplete="off"></label>
-  <label for="fPass">パスワード</label>
-  <div class="row gap"><input id="fPass" class="grow mono" type="password" autocomplete="off"><button type="button" id="fShow">表示</button><button type="button" id="fGen">生成</button></div>
-  <label>URL<input id="fUrl" autocomplete="off" placeholder="https://"></label>
-  <label>メモ<textarea id="fNote" rows="3"></textarea></label>
-  <p id="editErr" class="err" role="alert"></p>
-  <div class="row end"><button type="button" id="del" class="bad">削除</button><span class="grow"></span><button type="button" data-close>やめる</button><button class="main">保存</button></div>
-</form></dialog>
-
-<dialog id="genDlg">
-  <h2>パスワード生成</h2>
-  <output id="genOut" class="mono"></output>
-  <label>長さ <span id="genLenV"></span> 文字<input id="genLen" type="range" min="8" max="64" value="20"></label>
-  <label><input type="checkbox" id="gLower" checked>小文字 a-z</label>
-  <label><input type="checkbox" id="gUpper" checked>大文字 A-Z</label>
-  <label><input type="checkbox" id="gDigit" checked>数字 0-9</label>
-  <label><input type="checkbox" id="gSym" checked>記号 !@#$%^&amp;*-_=+?</label>
-  <label><input type="checkbox" id="gAmb" checked>見分けにくい文字を使わない（0 O 1 l I）</label>
-  <div class="row end"><button type="button" data-close>閉じる</button><button type="button" id="genAgain">作り直す</button><button type="button" id="genCopy">コピー</button><button type="button" id="genUse" class="main">これを使う</button></div>
-</dialog>
-
-<dialog id="setDlg">
-  <h2>GitHub同期</h2>
-  <div id="syncOn"><p id="syncInfo" class="sub"></p><p class="sub">過去の暗号化データもGitHubの履歴に残ります。</p><div class="row gap2"><button type="button" id="syncOff">この端末の同期をやめる</button></div></div>
-  <form id="syncForm">
-    <p class="sub">暗号化したデータだけを、自分の非公開リポジトリに置きます。もう一方の端末でも同じ設定をしてください。</p>
-    <label>リポジトリ<input id="syRepo" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ユーザー名/password-vault" required></label>
-    <label>アクセストークン（<a id="tokenLink" target="_blank" rel="noopener noreferrer">GitHubで作る</a>）<input id="syToken" type="password" autocomplete="off" required></label>
-    <label id="syPwWrap" hidden>GitHubにあるデータのマスターパスワード<input id="syPw" type="password" autocomplete="off"></label>
-    <p id="syErr" class="err" role="alert"></p>
-    <div class="row gap2"><button id="syGo" class="main">同期を始める</button></div>
-  </form>
-  <h2>バックアップ</h2>
-  <p class="sub">暗号化されたファイルを保存します。開くには、保存した時点のマスターパスワードが必要です。</p>
-  <div class="row gap2"><button id="setBackup">バックアップを保存</button><button id="setImport">バックアップから復元</button></div>
-  <form id="chForm"><h2>マスターパスワードの変更</h2>
-    <label>今のマスターパスワード<input id="ch0" type="password" autocomplete="off" required></label>
-    <label>新しいマスターパスワード（12文字以上）<input id="ch1" type="password" autocomplete="off" required></label>
-    <label>もう一度入力<input id="ch2" type="password" autocomplete="off" required></label>
-    <p id="chErr" class="err" role="alert"></p>
-    <div class="row end"><button type="button" data-close>閉じる</button><button id="chGo" class="main">変更する</button></div></form>
-</dialog>
-<input id="file" type="file" accept=".json,application/json" hidden>
 <div id="toast" role="status" hidden></div>
-
 <script src="app.js"></script>
 </body>
 </html>

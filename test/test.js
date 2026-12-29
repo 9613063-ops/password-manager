@@ -1,0 +1,26 @@
+const { chromium } = require('playwright');
+const assert = require('assert');
+const U = process.argv[2]; let n = 0; const ok = (c, m) => { assert(c, m); n++; console.log('ok', m); };
+(async () => {
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 375, height: 760 } }), p = await c.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await c.grantPermissions(['clipboard-read', 'clipboard-write']); await p.clock.install(); await p.goto(U);
+  const out = () => p.textContent('#out'), a = await out();
+  ok(a.length === 20, 'password on open'); await p.click('#again'); ok(await out() !== a, 'regenerate');
+  const pw = await out(); await p.click('#copy'); await p.waitForSelector('#toast:not([hidden])');
+  ok(await p.evaluate(() => navigator.clipboard.readText()) === pw, 'copy');
+  ok(!(await p.evaluate(() => JSON.stringify(localStorage))).includes(pw), 'password not stored');
+  if (process.argv[3]) await p.screenshot({ path: process.argv[3] });
+  await p.clock.runFor(32000); await p.waitForTimeout(200); ok(await p.evaluate(() => navigator.clipboard.readText()) === '', 'clipboard cleared');
+  await p.fill('#len', '32'); await p.uncheck('#sym'); ok(/^[a-zA-Z0-9]{32}$/.test(await out()), 'options');
+  await p.reload(); ok(/^[a-zA-Z0-9]{32}$/.test(await out()), 'options remembered');
+  for (const k of ['lower', 'upper', 'digit']) await p.uncheck('#' + k); ok(await p.isDisabled('#copy'), 'nothing selected'); await p.check('#lower');
+  ok(await p.evaluate(() => { for (let i = 0; i < 5000; i++) { const x = generate(8, { lower: 1, upper: 1, digit: 1, sym: 1, noAmb: 1 }); if (x.length !== 8 || /[0O1lI]/.test(x) || !/[a-z]/.test(x) || !/[A-Z]/.test(x) || !/\d/.test(x) || !/[^a-zA-Z0-9]/.test(x)) return false; } return true; }), 'rules x5000');
+  ok(await p.locator('#old').isHidden(), 'no notice without old data');
+  await p.evaluate(() => { localStorage['pwmanager.vault'] = 'x'; localStorage['pwmanager.sync'] = 'y'; }); await p.reload();
+  await p.click('#oldDel'); ok(await p.evaluate(() => localStorage['pwmanager.vault']) === 'x', 'delete asks first');
+  await p.click('#oldDel'); ok(await p.evaluate(() => !localStorage['pwmanager.vault'] && !localStorage['pwmanager.sync'] && !!localStorage['pwgen.prefs']), 'old data deleted');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no overflow');
+  await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500); await c.setOffline(true); await p.reload(); ok((await out()).length > 7, 'offline');
+  ok(!errs.length, 'no errors ' + errs); console.log(n, 'passed'); await b.close();
+})().catch(e => { console.error(e); process.exit(1); });

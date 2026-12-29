@@ -1,4 +1,4 @@
-// オフラインでも開けるように、アプリ本体だけを保存する。GitHub APIへの通信には触れない。
+// オフラインでも開けるように、アプリ本体だけを保存する。
 const CACHE = 'pwmanager-app';
 const FILES = ['./', 'app.js', 'style.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
