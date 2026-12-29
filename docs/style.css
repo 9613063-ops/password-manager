@@ -1,13 +1,14 @@
 :root{color-scheme:light dark;--bg:#f4f5f3;--card:#fff;--ink:#1d2521;--sub:#5b6761;--line:#d9deda;--main:#1f6b4f;--on:#fff;--warn:#fbf0d5}
 @media(prefers-color-scheme:dark){:root{--bg:#151a18;--card:#1f2623;--ink:#e8edea;--sub:#a0ada6;--line:#37413c;--main:#7fcfae;--on:#10201a;--warn:#40361c}}
-*{box-sizing:border-box}
+/* 連続タップで拡大しないようにする（2本指での拡大は使える） */
+*{box-sizing:border-box;touch-action:manipulation}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Yu Gothic UI","Hiragino Sans",Meiryo,sans-serif}
 main{max-width:480px;margin:0 auto;padding:32px 16px 96px}
 h1{font-size:1.4rem;margin:0 0 16px}
 output{display:flex;align-items:center;min-height:6.5em;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;font:1.35rem/1.5 Consolas,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .row{display:flex;gap:8px;margin:12px 0 28px}.row button{flex:1}
-button{font:inherit;min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button{font:inherit;user-select:none;-webkit-user-select:none;min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--main)}button:disabled{opacity:.5;cursor:default}
 button.main{background:var(--main);border-color:var(--main);color:var(--on)}
 :focus-visible{outline:2px solid var(--main);outline-offset:2px}
