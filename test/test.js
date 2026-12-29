@@ -15,7 +15,7 @@ const U = process.argv[2]; let n = 0; const ok = (c, m) => { assert(c, m); n++; 
   await p.fill('#len', '32'); await p.uncheck('#sym'); ok(/^[a-zA-Z0-9]{32}$/.test(await out()), 'options');
   await p.reload(); ok(/^[a-zA-Z0-9]{32}$/.test(await out()), 'options remembered');
   for (const k of ['lower', 'upper', 'digit']) await p.uncheck('#' + k); ok(await p.isDisabled('#copy'), 'nothing selected'); await p.check('#lower');
-  ok(await p.evaluate(() => { for (let i = 0; i < 5000; i++) { const x = generate(8, { lower: 1, upper: 1, digit: 1, sym: 1, noAmb: 1 }); if (x.length !== 8 || /[0O1lI]/.test(x) || !/[a-z]/.test(x) || !/[A-Z]/.test(x) || !/\d/.test(x) || !/[^a-zA-Z0-9]/.test(x) || !/^[a-zA-Z0-9!?$\-\/;,.]+$/.test(x)) return false; } return true; }), 'rules x5000');
+  ok(await p.evaluate(() => { for (let i = 0; i < 5000; i++) { const x = generate(8, { lower: 1, upper: 1, digit: 1, sym: 1, noAmb: 1 }); if (x.length !== 8 || /[0O1lI]/.test(x) || !/[a-z]/.test(x) || !/[A-Z]/.test(x) || !/\d/.test(x) || !/[^a-zA-Z0-9]/.test(x) || !/^[a-zA-Z0-9!?$\-]+$/.test(x)) return false; } return true; }), 'rules x5000');
   ok(await p.locator('#old').isHidden(), 'no notice without old data');
   await p.evaluate(() => { localStorage['pwmanager.vault'] = 'x'; localStorage['pwmanager.sync'] = 'y'; }); await p.reload();
   await p.click('#oldDel'); ok(await p.evaluate(() => localStorage['pwmanager.vault']) === 'x', 'delete asks first');
