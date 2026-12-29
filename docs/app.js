@@ -1,6 +1,6 @@
 'use strict';
 // ID は ClaudeWork の SRS_PasswordGenerator の要求番号（980PassGen_R-xxx）
-const VERSION = '1.0.0'; // 1.0.0: 生成だけの版。画面にバージョンを表示（980PassGen_R-180）
+const VERSION = '1.0.1'; // 1.0.1: コピー後の案内文を変更 / 1.0.0: 生成だけの版。画面にバージョンを表示（980PassGen_R-180）
 const $ = id => document.getElementById(id);
 const KINDS = ['lower', 'upper', 'digit', 'sym', 'noAmb'], PREFS = 'pwgen.prefs', CLIP_MS = 30e3;
 
@@ -47,7 +47,7 @@ $('again').onclick = regen;
 let clipDue = 0, clipTap = false; // iPhone は操作の瞬間しか消去を許可しないので、次のタップを待つ
 $('copy').onclick = async () => {
   clipDue = Date.now() + CLIP_MS; clipTap = false;
-  try { await navigator.clipboard.writeText($('out').textContent); toast('コピーしました。30秒たつと、この画面に戻って操作したときまでに消します。'); }
+  try { await navigator.clipboard.writeText($('out').textContent); toast('コピーしました。30秒経過後にこの画面がアクティブとなったタイミングでクリップボードがクリアされます。'); }
   catch { clipDue = 0; toast('コピーできませんでした。文字を選んでコピーしてください。'); }
 };
 async function clearClip() {
