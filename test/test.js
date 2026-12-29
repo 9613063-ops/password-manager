@@ -6,6 +6,7 @@ const U = process.argv[2]; let n = 0; const ok = (c, m) => { assert(c, m); n++; 
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await c.grantPermissions(['clipboard-read', 'clipboard-write']); await p.clock.install(); await p.goto(U);
   const out = () => p.textContent('#out'), a = await out();
+  ok(/^v\d+\.\d+\.\d+$/.test(await p.textContent('#ver')) && await p.evaluate(() => $('ver').textContent === 'v' + VERSION), 'version shown');
   ok(a.length === 20, 'password on open'); await p.click('#again'); ok(await out() !== a, 'regenerate');
   const pw = await out(); await p.click('#copy'); await p.waitForSelector('#toast:not([hidden])');
   ok(await p.evaluate(() => navigator.clipboard.readText()) === pw, 'copy');
